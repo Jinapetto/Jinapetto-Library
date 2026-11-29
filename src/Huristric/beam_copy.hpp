@@ -147,8 +147,8 @@ vector<Act> beam_search(){
         if(sel.empty()) break;
         for(auto [score, hash, sta_idx, act] : sel){
             State sta = stas[sta_idx];
-            sta.hash = hash;
-            // act を sta に適用 (sta.score も更新)
+            sta.hash = hash, sta.score = score;
+            // act を sta に適用
             sta.node = his.add(stas[sta_idx].node, act);
             nstas.emplace_back(sta);
         }
