@@ -2,10 +2,10 @@
 評価値の上位 `bw` 件だけを持ち、hash で重複除去する候補置き場。ビームサーチの 1 ターンぶんの候補を入れる。
 `HashMap.hpp` が必要。
 
-- `TopKUnique<Cand> top(bw)` : `Cand` は `score`(大きいほど良い。`operator<` があれば `pair` なども可)と `hash`(`uint64_t`)を持つ
-- `push(c)` : 入れられたら `true`(後で追い出されることはある)。同じ hash が既にあれば、`score` が良い時だけ置き換える
+- `TopKUnique<Action, Score = int> top(bw)` : `Action` は 1 手ぶんの情報。`Score` は大きいほど良い(`operator<` があれば `pair` なども可)
+- `push(score, hash, par, act)` : 入れられたら `true`(後で追い出されることはある)。`hash` は遷移後の盤面の `uint64_t`、`par` は親のビーム番号。同じ hash が既にあれば、`score` が良い時だけ置き換える
 - `can_enter(score)` : その `score` がビームに入る見込みがあるか。hash などの重い計算の前に打ち切りたい時用
-- `finish(sorted = true)` : ターン終わりに呼ぶ。上位 `bw` 件の `vector<Cand>&`(`sorted` なら `score` の降順)
+- `finish(sorted = true)` : ターン終わりに呼ぶ。上位 `bw` 件の `vector<Entry>&`(`sorted` なら `score` の降順)。`Entry` は `{score, hash, par, act}`
 - `clear()` : 次のターンの前に呼ぶ。O(1)
 - `size()`
 
@@ -17,9 +17,9 @@ top.clear();
 for (int i = 0; i < (int)beam.size(); i++) for (各手) {
     int sc = ...;
     if (!top.can_enter(sc)) continue;
-    top.push({sc, hash, i, act});
+    top.push(sc, hash, i, act);
 }
-auto& sel = top.finish();
+for (auto& [score, hash, par, act] : top.finish()) ...
 ```
 ## 仕組み
 - 2bw 件たまったら `nth_element` で `bw` 件に絞り、その最下位の `score` を閾値にする。閾値以下は `push` の先頭で弾く

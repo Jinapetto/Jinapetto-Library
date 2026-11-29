@@ -4,8 +4,8 @@ State をビーム幅ぶん持つ(コピーする)ビームサーチの雛形。
 
 書くのは次の 3 つだけ。
 - `Action` : 1 手ぶんの情報
-- `State::expand(self, out)` : 次の手を全部 `out.push({score, hash, self, act})` する。重い計算の前に `out.can_enter(score)` で打ち切ってよい
-- `State::apply(c)` : 候補 `c` の手を盤面に当てる。`score` と `hash` は `c` に入っている値をそのまま使ってよい
+- `State::expand(self, out)` : 次の手を全部 `out.push(score, hash, self, act)` する。重い計算の前に `out.can_enter(score)` で打ち切ってよい
+- `State::apply(act, score, hash)` : 手 `act` を盤面に当てる。`score` と `hash` は push したときの値なので、そのまま使ってよい
 - (`State::is_goal()` : ゴールならそのターンで打ち切る)
 
 `beam_copy(init, bw, max_turn)` が手順の `vector<Action>` を返す。
