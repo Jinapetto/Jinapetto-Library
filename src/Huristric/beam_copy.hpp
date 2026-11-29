@@ -36,6 +36,7 @@ vector<Action> beam_copy(State init, int bw, int max_turn) {
     History<Action> hist;
     TopKUnique<Action, Score, Hash> top(bw);
     vector<State> beam, nxt;
+    vector<Score> sc{Score()}, nsc; // beam の各 State の score
     init.node = hist.root();
     beam.push_back(init);
     for (int turn = 0; turn < max_turn; turn++) {
@@ -43,16 +44,20 @@ vector<Action> beam_copy(State init, int bw, int max_turn) {
         for (int i = 0; i < (int)beam.size(); i++) beam[i].expand(i, top);
         auto& sel = top.finish();
         if (sel.empty()) break;
-        nxt.clear();
+        nxt.clear(); nsc.clear();
         for (auto& [score, hash, par, act] : sel) {
             State s = beam[par];
             s.apply(act, score, hash);
             s.node = hist.add(beam[par].node, act);
-            nxt.push_back(move(s));
+            nxt.push_back(move(s)); nsc.push_back(score);
         }
         for (auto& s : beam) hist.release(s.node);
-        swap(beam, nxt);
-        for (auto& s : beam) if (s.is_goal()) return hist.path(s.node); // sel は降順なので最初の goal が最良
+        swap(beam, nxt); swap(sc, nsc);
+        int g = -1;
+        for (int k = 0; k < (int)beam.size(); k++) if (beam[k].is_goal() && (g < 0 || sc[g] < sc[k])) g = k;
+        if (g >= 0) return hist.path(beam[g].node);
     }
-    return hist.path(beam[0].node); // beam は sel の順 = score の降順
+    int b = 0;
+    for (int k = 1; k < (int)beam.size(); k++) if (sc[b] < sc[k]) b = k;
+    return hist.path(beam[b].node);
 }

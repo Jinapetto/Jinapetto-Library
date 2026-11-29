@@ -41,11 +41,10 @@ struct TopKUnique {
         return true;
     }
 
-    // ターン終わりに呼ぶ。上位 bw 件（sorted なら score の降順）
+    // ターン終わりに呼ぶ。上位 bw 件（順不同）
     //   for (auto& [score, hash, par, act] : top.finish()) ... で受け取れる
-    vector<Entry>& finish(bool sorted = true) {
+    vector<Entry>& finish() {
         if ((int)buf.size() > bw) shrink();
-        if (sorted) sort(buf.begin(), buf.end(), [](const Entry& a, const Entry& b) { return b.score < a.score; });
         return buf;
     }
     inline int size() const { return (int)buf.size(); }
