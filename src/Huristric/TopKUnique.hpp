@@ -5,17 +5,18 @@ using namespace std;
 
 // 評価値の上位 bw 件だけを持ち、hash で重複除去する候補置き場（ビームサーチの 1 ターンぶん）
 //   - push(score, hash, par, act) で入れる。score は大きいほど良い（operator< があれば pair なども可）
+//     Hash は整数型（uint64_t, uint32_t など）。一様乱数（Zobrist hash など）を想定
 //   - 同じ hash が来たら score の良い方だけ残す（評価値が経路にもよる場合でも正しい）
 //   - 結果は「hash ごとの最大 score」の上位 bw 件（同点の選び方は不定）
 //   - 2bw 件たまったら nth_element で bw 件に絞り、その最下位を閾値にする
 //     → 閾値以下は push の先頭で O(1) で弾かれる。push はならし O(1)
 //   - 絞るたびに HashMap を作り直すので、追い出した候補の hash は自然に消える（削除操作が要らない）
-template <class Action, class Score = int>
+template <class Action, class Score = int, class Hash = uint64_t>
 struct TopKUnique {
-    struct Entry { Score score; uint64_t hash; int par; Action act; };
+    struct Entry { Score score; Hash hash; int par; Action act; };
     int bw;
     vector<Entry> buf;
-    HashMap<uint64_t, int> pos; // hash → buf の位置
+    HashMap<Hash, int> pos; // hash → buf の位置
     Score thr{};
     bool has_thr = false;
 
@@ -25,7 +26,7 @@ struct TopKUnique {
     inline bool can_enter(const Score& s) const { return !has_thr || thr < s; }
 
     // 入れられたら true（後で追い出されることはある）
-    inline bool push(const Score& score, uint64_t hash, int par, const Action& act) {
+    inline bool push(const Score& score, Hash hash, int par, const Action& act) {
         if (!can_enter(score)) return false;
         int i = pos.get_index(hash);
         if (i >= 0) {

@@ -2,8 +2,8 @@
 評価値の上位 `bw` 件だけを持ち、hash で重複除去する候補置き場。ビームサーチの 1 ターンぶんの候補を入れる。
 `HashMap.hpp` が必要。
 
-- `TopKUnique<Action, Score = int> top(bw)` : `Action` は 1 手ぶんの情報。`Score` は大きいほど良い(`operator<` があれば `pair` なども可)
-- `push(score, hash, par, act)` : 入れられたら `true`(後で追い出されることはある)。`hash` は遷移後の盤面の `uint64_t`、`par` は親のビーム番号。同じ hash が既にあれば、`score` が良い時だけ置き換える
+- `TopKUnique<Action, Score = int, Hash = uint64_t> top(bw)` : `Action` は 1 手ぶんの情報。`Score` は大きいほど良い(`operator<` があれば `pair` なども可)。`Hash` は整数型(`uint32_t` なども可。Zobrist hash のような一様乱数を想定)
+- `push(score, hash, par, act)` : 入れられたら `true`(後で追い出されることはある)。`hash` は遷移後の盤面の hash、`par` は親のビーム番号。同じ hash が既にあれば、`score` が良い時だけ置き換える
 - `can_enter(score)` : その `score` がビームに入る見込みがあるか。hash などの重い計算の前に打ち切りたい時用
 - `finish(sorted = true)` : ターン終わりに呼ぶ。上位 `bw` 件の `vector<Entry>&`(`sorted` なら `score` の降順)。`Entry` は `{score, hash, par, act}`
 - `clear()` : 次のターンの前に呼ぶ。O(1)

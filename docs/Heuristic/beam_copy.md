@@ -2,7 +2,7 @@
 State をビーム幅ぶん持つ(コピーする)ビームサーチの雛形。`HashMap.hpp`, `TopKUnique.hpp`, `History.hpp` が必要。
 オイラーツアー版(`beam_search.hpp`)と違って `revert` が要らないので、短期コンテストで書きやすい。
 
-書くのは次の 3 つだけ。
+書くのは次の 3 つだけ。先頭の `using Score = int; using Hash = uint64_t;` で評価値と hash の型を選ぶ。
 - `Action` : 1 手ぶんの情報
 - `State::expand(self, out)` : 次の手を全部 `out.push(score, hash, self, act)` する。重い計算の前に `out.can_enter(score)` で打ち切ってよい
 - `State::apply(act, score, hash)` : 手 `act` を盤面に当てる。`score` と `hash` は push したときの値なので、そのまま使ってよい

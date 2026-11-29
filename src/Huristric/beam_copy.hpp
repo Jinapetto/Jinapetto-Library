@@ -7,6 +7,9 @@ using namespace std;
 //   書くのは Action と State::expand（候補を作る）と State::apply（手を盤面に当てる）だけ
 //   オイラーツアー版(beam_search.hpp)と違い revert が要らない。State のコピーが重い問題では遅い
 
+using Score = int;
+using Hash = uint64_t;
+
 struct Action {
     // 1 手ぶんの情報
 };
@@ -18,11 +21,11 @@ struct State {
     // 次の手を全部 out.push(score, hash, self, act) する
     //   score: 大きいほど良い（盤面だけで決まらなくてよい） hash: 遷移後の盤面の hash
     //   self: 自分のビーム番号（そのまま渡す）。閾値に届かないなら out.can_enter(score) で先に打ち切ってよい
-    void expand(int self, TopKUnique<Action>& out) const {
+    void expand(int self, TopKUnique<Action, Score, Hash>& out) const {
         // out.push(score, hash, self, act);
     }
     // 手 act を当てる。score と hash は push したときの値なので、そのまま State に入れてよい
-    void apply(const Action& act, int score, uint64_t hash) {
+    void apply(const Action& act, Score score, Hash hash) {
     }
     bool is_goal() const { return false; }
 };
@@ -31,7 +34,7 @@ struct State {
 //   goal に着いたらそのターンで打ち切る（同じターンの goal の中では score が最大のもの）
 vector<Action> beam_copy(State init, int bw, int max_turn) {
     History<Action> hist;
-    TopKUnique<Action> top(bw);
+    TopKUnique<Action, Score, Hash> top(bw);
     vector<State> beam, nxt;
     init.node = hist.root();
     beam.push_back(init);
