@@ -3,7 +3,9 @@ struct Eratosthenes_seg{
     vector<bool> isp;
     int sqrt_r;
     Eratosthenes_seg(ll l, ll r){
-        sqrt_r = ceil(sqrt(r));
+        sqrt_r = sqrtl(r);
+        while((ll)sqrt_r * sqrt_r < r) sqrt_r++;
+        sqrt_r = max(sqrt_r + 1, 2);
         isp_s.assign(sqrt_r, true);
         isp_s[0] = isp_s[1] = false;
         for(int i = 2; i < sqrt_r; i++) {

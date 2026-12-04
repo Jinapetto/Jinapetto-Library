@@ -1,41 +1,19 @@
-## 説明
-いわゆる2D_segtreeです。
+# RangeTree (座圧不要の 2D セグ木)
+事前に与えた点集合上で、一点更新・長方形内の積を求める。座標は疎でよい (`ll`)。`segtree.hpp` と `ALL` マクロに依存。
 
-xとyが疎のときにも使えます。
+## 使い方
+- `RangeTree<T, op, e> rt(cand, val)` : `vector<pair<ll,ll>> cand` が点 $(x, y)$ 、`vector<T> val` がその初期値。`T op(T, T)`, `T e()` は segtree と同じ — $O(N \log N)$
+- `rt.update(x, y, v)` : 点 $(x, y)$ の値を $v$ にする — $O(\log^2 N)$
+- `rt.query(lx, ly, rx, ry)` : $lx \le x < rx$, $ly \le y < ry$ の点の積 — $O(\log^2 N)$
 
-事前に座圧する必要がありません。
+## 注意
+- 中で `segtree<T, op, e>` を使う。ACL の `segtree` でもそのまま動く (自前の segtree.hpp と ACL を同時に使うなら `segtree` を `::segtree` に書き換える)。
+- 更新する点はすべて `cand` に入れておく (クエリ先読み)。`cand` にない点を `update` すると壊れる。点は重複させない。
+- 空間 $O(N \log N)$。`cand`, `val` は非 const 参照で受け取る (一時オブジェクト不可)。
 
-時間計算量は2D_segtreeと同じ、空間計算量が悪化してます。
-
-segtreeに依存してます。
-## コンストラクタ
-RangeTree<T,op,e> (pair<ll,ll> cand, vector<T> val)
-
-T,op,eはsegtreeと同様
-
-pair<ll,ll> cand に使う座標を入れておく（そのため更新がある場合、クエリ先読みが必須）
-
-vector<T> candに入れた座標の初期値
-
-void update(ll x, ll y, T val) (x,y)の値をvalに更新
-
-T query(ll lx, ll ly, ll rx, ll ry)　lx <= x, x < rx, ly <= y, y < ryを満たす(x,y)について計算
-## 計算量
-candに入れた座標のサイズを $N$ とすると
-
-構築 $O(N\log{N})$
-
-クエリ $O(\log^2{N})$
-
-空間 $O(N\log{N})$
+<!-- ここから下は PDF に印刷されない -->
 ## 参考文献
-https://kopricky.github.io/code/SegmentTrees/rangetree_pointupdate.html
+- https://kopricky.github.io/code/SegmentTrees/rangetree_pointupdate.html をのいみさんが改変したもの (https://x.com/noimi_kyopro/status/1834880895200719196) をさらに改変
 
-をのいみさんが改変した
-
-https://x.com/noimi_kyopro/status/1834880895200719196
-
-をさらに改変
 ## verify
-https://judge.yosupo.jp/submission/246654
-## 備考
+- https://judge.yosupo.jp/submission/246654

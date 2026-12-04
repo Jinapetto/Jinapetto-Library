@@ -9,7 +9,7 @@ struct AhoCora{
         match.assign(1, 0);
     }
 
-    void add(string& s){
+    void add(const string& s){
         _add(s, 0, 0);
     }
 
@@ -48,7 +48,7 @@ struct AhoCora{
 
     private:
 
-    void _add(string& s, int cur, int idx){
+    void _add(const string& s, int cur, int idx){
         if((int)s.size() == idx){
             match[cur]++;
             return;

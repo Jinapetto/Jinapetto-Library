@@ -17,6 +17,7 @@ template<typename F, F (*cp)(F, F), F (*id)()> struct dual_segtree {
     F operator[](int k) { return get(k); }
 
     void apply(int a, int b, const F& f) {
+        if(a == b) return;
         thrust(a += sz);
         thrust(b += sz - 1);
         for(int l = a, r = b + 1; l < r; l >>= 1, r >>= 1) {

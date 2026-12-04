@@ -12,6 +12,7 @@ struct LowLink {
         low[idx] = ord[idx];
         bool is_arti = false;
         int cnt = 0;
+        bool par_skip = false; // 多重辺対策: 親への辺は 1 本だけ飛ばす
         for(auto& to : g[idx]) {
             if(!used[to]) {
                 ++cnt;
@@ -19,7 +20,9 @@ struct LowLink {
                 low[idx] = min(low[idx], low[to]);
                 is_arti |= ~par && low[to] >= ord[idx];
                 if(ord[idx] < low[to]) bridge.emplace_back(minmax(idx, (int)to));
-            } else if(to != par) {
+            } else if(to == par && !par_skip) {
+                par_skip = true;
+            } else {
                 low[idx] = min(low[idx], ord[to]);
             }
         }

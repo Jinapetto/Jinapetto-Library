@@ -3,7 +3,7 @@ struct scc {
     vector<int> comp, ord, used;
     int n;
     int num;
-    scc(int _n) : n(_n), g(_n), rg(_n), comp(_n, -1), ord(_n), used(_n) {}
+    scc(int _n) : n(_n), g(_n), rg(_n), comp(_n, -1), used(_n) {}
     void add_e(int from, int to) {
         g[from].emplace_back(to);
         rg[to].emplace_back(from);
@@ -22,10 +22,7 @@ struct scc {
             if(comp[e] == -1) rdfs(e, cnt);
     }
     vector<vector<int>> build() {
-        // two-sat satisfied を複数回呼び出すときはコメントアウトしない
-        // ord.assign(n, 0);
-        // comp.assign(n, -1);
-        // used.assign(n, false);
+        ord.clear(), comp.assign(n, -1), used.assign(n, 0);
         num = 0;
         for(int i = 0; i < n; i++) dfs(i);
         reverse(ALL(ord));

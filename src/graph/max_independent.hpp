@@ -56,7 +56,7 @@ vector<int> max_independent(int n, vector<vector<bool>> g){
 
 	for(int i = 0;i < (1<<(n - mid));i++){
 		for(int j = 0;j < (n - mid);j++){
-			if((i & (1<<j)) == 0 && __popcount(mx_sub_ind[i | (1<<j)]) < __popcount(mx_sub_ind[i])){
+			if((i & (1<<j)) == 0 && __builtin_popcount(mx_sub_ind[i | (1<<j)]) < __builtin_popcount(mx_sub_ind[i])){
 				mx_sub_ind[i | (1<<j)] = mx_sub_ind[i];
 			}
 		}
@@ -66,13 +66,13 @@ vector<int> max_independent(int n, vector<vector<bool>> g){
 	for(int i = 0;i < (1<<mid);i++){
 		if(is_ind1[i]){
 			ll cur = i | ((ll)mx_sub_ind[not_connect[i]] << mid);
-			if(__popcount(ans) < __popcount(cur)){
+			if(__builtin_popcountll(ans) < __builtin_popcountll(cur)){
 				ans = cur;
 			}
 		}
 	}
 
 	vector<int> ret;
-	rep(i,n)if(ans & (1LL<<i)) ret.push_back(i);
+	for(int i = 0; i < n; i++) if(ans & (1LL<<i)) ret.push_back(i);
 	return ret;
 }

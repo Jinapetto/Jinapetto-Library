@@ -5,7 +5,8 @@ auto cmp = [](pair<int,int> a, pair<int,int> b){
     return (ll)a.first * b.second > (ll)a.second * b.first;
 };
 
-auto cmp = [&](int i, int j){
+// 添字版 (p は点の配列)
+auto cmp_idx = [&](int i, int j){
     int ah = (p[i].second < 0 || (p[i].second == 0 && p[i].first < 0));
     int bh = (p[j].second < 0 || (p[j].second == 0 && p[j].first < 0));
     if(ah != bh) return ah < bh;

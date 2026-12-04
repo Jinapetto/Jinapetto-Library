@@ -16,7 +16,7 @@ istream &operator>>(istream &is, Point &p) {
     return is;
 }
 
-ostream &operator<<(ostream &os, Point &p) {
+ostream &operator<<(ostream &os, const Point &p) {
     return os << fixed << setprecision(10) << p.real() << " " << p.imag();
 }
 
@@ -30,7 +30,7 @@ Real degree_to_radian(Real d) { return (d * PI / 180.0); }
 
 // a-b-c がなす角度の小さい方 [0, PI]
 Real get_angle(const Point &a, const Point &b, const Point &c) {
-    const Point v(b - a), w(c - b);
+    const Point v(a - b), w(c - b);
     Real alpha = atan2(v.imag(), v.real()), beta = atan2(w.imag(), w.real());
     if(alpha > beta) swap(alpha, beta);
     Real theta = (beta - alpha);
@@ -52,9 +52,9 @@ struct Line {
     Line(Real A, Real B, Real C) {
         if(eq(A, 0)) a = Point(0, C / B), b = Point(1, C / B);
         else if(eq(B, 0)) a = Point(C / A, 0), b = Point(C / A, 1);
-        else a = Point(0, C / B), b = Point(C / A, 0);
+        else a = Point(0, C / B), b = a + Point(B, -A);
     }
-    friend ostream &operator<<(ostream &os, Line &p) { return os << p.a << " to " << p.b; }
+    friend ostream &operator<<(ostream &os, const Line &p) { return os << p.a << " to " << p.b; }
     friend istream &operator>>(istream &is, Line &a) { return is >> a.a >> a.b; }
 };
 
@@ -121,25 +121,25 @@ bool intersect(const Segment &s, const Segment &t) {
     return ccw(s.a, s.b, t.a) * ccw(s.a, s.b, t.b) <= 0 && ccw(t.a, t.b, s.a) * ccw(t.a, t.b, s.b) <= 0;
 }
 
-// 円と線分の交差: 0=なし, 1=接する, 2=2点で交差
+pair<Point, Point> crosspoint(const Circle &c, const Line l);
+// 直線 l 上にある点 p が線分 l 上にあるか (座標のスケールによらない判定)
+bool on_seg_line(const Segment &l, const Point &p) { return dot(l.a - p, l.b - p) <= EPS * abs(l.b - l.a); }
+// 円周と線分の共有点の個数 (0/1/2, 接する場合は 1)
 int intersect(const Circle &c, const Segment &l) {
-    if(norm(projection(l, c.p) - c.p) - c.r * c.r > EPS) return 0;
-    auto d1 = abs(c.p - l.a), d2 = abs(c.p - l.b);
-    if(d1 < c.r + EPS && d2 < c.r + EPS) return 0;
-    if((d1 < c.r - EPS && d2 > c.r + EPS) || (d1 > c.r + EPS && d2 < c.r - EPS)) return 1;
-    const Point h = projection(l, c.p);
-    if(dot(l.a - h, l.b - h) < 0) return 2;
-    return 0;
+    if(abs(projection(Line(l.a, l.b), c.p) - c.p) > c.r + EPS) return 0;
+    auto [p, q] = crosspoint(c, Line(l.a, l.b));
+    if(eq(abs(p - q), 0)) return on_seg_line(l, p);
+    return on_seg_line(l, p) + on_seg_line(l, q);
 }
 
 // 円と円の関係: 4=離れている, 3=外接, 2=交わる, 1=内接, 0=包含
 int intersect(Circle c1, Circle c2) {
     if(c1.r < c2.r) swap(c1, c2);
     Real d = abs(c1.p - c2.p);
-    if(c1.r + c2.r < d) return 4;
     if(eq(c1.r + c2.r, d)) return 3;
-    if(c1.r - c2.r < d) return 2;
+    if(c1.r + c2.r < d) return 4;
     if(eq(c1.r - c2.r, d)) return 1;
+    if(c1.r - c2.r < d) return 2;
     return 0;
 }
 
@@ -166,26 +166,31 @@ Point crosspoint(const Line &l, const Line &m) {
     if(eq(abs(A), 0.0) && eq(abs(B), 0.0)) return m.a;
     return m.a + (m.b - m.a) * B / A;
 }
-Point crosspoint(const Segment &l, const Segment &m) { return crosspoint(Line(l), Line(m)); }
+Point crosspoint(const Segment &l, const Segment &m) {
+    if(eq(cross(l.b - l.a, m.b - m.a), 0)) { // 平行 (重なっている場合は共有点の 1 つ)
+        for(Point p : {m.a, m.b, l.a})
+            if(intersect(l, p) && intersect(m, p)) return p;
+    }
+    return crosspoint(Line(l), Line(m));
+}
 
 pair<Point, Point> crosspoint(const Circle &c, const Line l) {
     Point pr = projection(l, c.p);
     Point e = (l.b - l.a) / abs(l.b - l.a);
     if(eq(distance(l, c.p), c.r)) return {pr, pr};
-    double base = sqrt(c.r * c.r - norm(pr - c.p));
+    Real base = sqrt(max(Real(0), c.r * c.r - norm(pr - c.p)));
     return {pr - e * base, pr + e * base};
 }
 pair<Point, Point> crosspoint(const Circle &c, const Segment &l) {
-    Line aa = Line(l.a, l.b);
-    if(intersect(c, l) == 2) return crosspoint(c, aa);
-    auto ret = crosspoint(c, aa);
-    if(dot(l.a - ret.first, l.b - ret.first) < 0) ret.second = ret.first;
-    else ret.first = ret.second;
-    return ret;
+    // 共有点が 1 つなら 2 つとも同じ点 (first が l.a 側)
+    auto [p, q] = crosspoint(c, Line(l.a, l.b));
+    if(!on_seg_line(l, p)) p = q;
+    if(!on_seg_line(l, q)) q = p;
+    return {p, q};
 }
 pair<Point, Point> crosspoint(const Circle &c1, const Circle &c2) {
     Real d = abs(c1.p - c2.p);
-    Real a = acos((c1.r * c1.r + d * d - c2.r * c2.r) / (2 * c1.r * d));
+    Real a = acos(clamp((c1.r * c1.r + d * d - c2.r * c2.r) / (2 * c1.r * d), Real(-1), Real(1)));
     Real t = atan2(c2.p.imag() - c1.p.imag(), c2.p.real() - c1.p.real());
     Point p1 = c1.p + Point(cos(t + a) * c1.r, sin(t + a) * c1.r);
     Point p2 = c1.p + Point(cos(t - a) * c1.r, sin(t - a) * c1.r);
@@ -194,7 +199,7 @@ pair<Point, Point> crosspoint(const Circle &c1, const Circle &c2) {
 
 // 点 p2 を通る円 c1 の接線（の接点）
 pair<Point, Point> tangent(const Circle &c1, const Point &p2) {
-    return crosspoint(c1, Circle(p2, sqrt(norm(c1.p - p2) - c1.r * c1.r)));
+    return crosspoint(c1, Circle(p2, sqrt(max(Real(0), norm(c1.p - p2) - c1.r * c1.r))));
 }
 
 // 円 c1, c2 の共通接線
@@ -230,8 +235,10 @@ bool is_convex(const Polygon &p) {
 // 凸包（Monotone Chain）
 Polygon convex_hull(Polygon &p) {
     int n = (int)p.size(), k = 0;
-    if(n <= 2) return p;
     sort(p.begin(), p.end());
+    p.erase(unique(p.begin(), p.end(), [](const Point &a, const Point &b) { return eq(a.real(), b.real()) && eq(a.imag(), b.imag()); }), p.end());
+    n = p.size();
+    if(n <= 2) return p;
     vector<Point> ch(2 * n);
     for(int i = 0; i < n; ch[k++] = p[i++]) {
         while(k >= 2 && cross(ch[k - 1] - ch[k - 2], p[i] - ch[k - 1]) < EPS) --k;
@@ -293,12 +300,13 @@ Real area(const Polygon &p, const Circle &c) {
     };
     Real A = 0;
     for(int i = 0; i < (int)p.size(); i++) A += cross_area(c, p[i], p[(i + 1) % p.size()]);
-    return A;
+    return A * 0.5; // 符号付き (時計回りなら負)
 }
 
 // 凸多角形の直径（キャリパー法 O(N)）
 Real convex_diameter(const Polygon &p) {
     int N = (int)p.size();
+    if(N <= 1) return 0;
     int is = 0, js = 0;
     for(int i = 1; i < N; i++) {
         if(p[i].imag() > p[is].imag()) is = i;
@@ -308,14 +316,14 @@ Real convex_diameter(const Polygon &p) {
     int maxi, maxj, i, j;
     i = maxi = is;
     j = maxj = js;
-    do {
+    for(int step = 0; step < 2 * N; step++) {
         if(cross(p[(i + 1) % N] - p[i], p[(j + 1) % N] - p[j]) >= 0) j = (j + 1) % N;
         else i = (i + 1) % N;
         if(norm(p[i] - p[j]) > maxdis) {
             maxdis = norm(p[i] - p[j]);
             maxi = i; maxj = j;
         }
-    } while(i != is || j != js);
+    }
     return sqrt(maxdis);
 }
 
@@ -333,7 +341,7 @@ void merge_segments(vector<Segment> &segs) {
     }
     for(int i = 0; i < (int)segs.size(); i++) {
         for(int j = i + 1; j < (int)segs.size(); j++) {
-            if(merge_if_able(segs[i], segs[j])) segs[j--] = segs.back(), segs.pop_back();
+            if(merge_if_able(segs[i], segs[j])) segs[j] = segs.back(), segs.pop_back(), j = i; // 伸びたので最初から見直す
         }
     }
 }

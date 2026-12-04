@@ -8,7 +8,7 @@ void fft(vector<mint>& a, bool inv = false) {
     }
     vector<mint> b(n);
     for(int i = 1; i < s + 1; i++) {
-        int w = 1 << s - i;
+        int w = 1 << (s - i);
         mint base = inv ? iz[i] : z[i], now = 1;
         for(int y = 0; y < n / 2; y += w) {
             for(int x = 0; x < w; x++) {
@@ -38,6 +38,6 @@ vector<mint> mul(vector<mint> a, vector<mint> b) {
     fft(a, true);
     a.resize(n + m - 1);
     mint iz = mint(z).inv();
-    for(auto e&& : a) e *= iz;
+    for(auto&& e : a) e *= iz;
     return a;
 }

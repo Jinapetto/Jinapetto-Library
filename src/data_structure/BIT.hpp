@@ -11,12 +11,12 @@ struct BIT {
         return s;
     }
     ll sum(ll l, ll r) { return sum(r) - sum(l); }
-    // minimize i s.t. sum(i) >= w
+    // sum(p) < w <= sum(p + 1) となる p を返す (0-indexed の要素位置, 総和 < w なら n). a[i] >= 0 が前提
     int lower_bound(ll w) {
         if(w <= 0) return 0;
-        int x = 0, N = a.size() + 1;
+        int x = 0, N = a.size();
         for(int k = 1 << __lg(N); k; k >>= 1) {
-            if(x + k <= N - 1 && a[x + k] < w) {
+            if(x + k < N && a[x + k] < w) {
                 w -= a[x + k];
                 x += k;
             }

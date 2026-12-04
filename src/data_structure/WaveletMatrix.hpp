@@ -30,7 +30,7 @@ template<typename T> struct WaveletMatrix {
     vector<bit_vector> bv;
     WaveletMatrix(const vector<T>& _a) : n(_a.size()), a(_a) { build(); }
     void build() {
-        lg = __lg(max(*max_element(begin(a), end(a)), T(1))) + 1;
+        lg = __lg(max<T>(a.empty() ? T(1) : *max_element(begin(a), end(a)), T(1))) + 1;
         bv.assign(lg, n);
         vector<T> cur = a, nxt(n);
         for(int h = lg - 1; h >= 0; --h) {
@@ -80,7 +80,7 @@ template<typename T> struct WaveletMatrix {
     // count i s.t. (l <= i < r) && (v[i] < upper)
     int range_freq(int l, int r, T upper) {
         if(upper <= 0) return 0;
-        if((upper >> (lg - 1)) >> 1) return r - l;  // upper >= 2^lg (lg=64 でもシフト幅<64)
+        if(lg < (int)sizeof(T) * 8 - 1 && upper >= (T(1) << lg)) return r - l;
         int ret = 0;
         for(int h = lg - 1; h >= 0; --h) {
             bool f = (upper >> h) & 1;

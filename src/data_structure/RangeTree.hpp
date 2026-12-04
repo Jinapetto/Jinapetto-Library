@@ -17,8 +17,8 @@ private:
     T query(int lxid, int rxid, ll ly, ll ry, int k, int l, int r) {
         if(r <= lxid || rxid <= l) return e();
         if(lxid <= l && r <= rxid) {
-            int lyid = lower_bound(ALL(yx[k]), make_pair(ly, (ll)-9e18)) - yx[k].begin();
-            int ryid = lower_bound(ALL(yx[k]), make_pair(ry, (ll)-9e18)) - yx[k].begin();
+            int lyid = lower_bound(ALL(yx[k]), make_pair(ly, LLONG_MIN)) - yx[k].begin();
+            int ryid = lower_bound(ALL(yx[k]), make_pair(ry, LLONG_MIN)) - yx[k].begin();
             return (lyid >= ryid) ? e() : seg[k].prod(lyid, ryid);
         } else {
             return op(query(lxid, rxid, ly, ry, 2 * k + 1, l, (l + r) / 2),
@@ -61,8 +61,8 @@ public:
         return update_(id, x, y, val);
     }
     T query(ll lx, ll ly, ll rx, ll ry) {
-        int lxid = lower_bound(ALL(sorted), make_pair(lx, (ll)-9e18)) - sorted.begin();
-        int rxid = lower_bound(ALL(sorted), make_pair(rx, (ll)-9e18)) - sorted.begin();
+        int lxid = lower_bound(ALL(sorted), make_pair(lx, LLONG_MIN)) - sorted.begin();
+        int rxid = lower_bound(ALL(sorted), make_pair(rx, LLONG_MIN)) - sorted.begin();
         return (lxid >= rxid) ? e() : query(lxid, rxid, ly, ry, 0, 0, n);
     }
 };

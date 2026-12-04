@@ -1,21 +1,24 @@
-## 説明
-線形漸化式に関する高速計算をするライブラリです。
+# Bostan–Mori
+有理式の $N$ 次係数 $[x^N]\frac{P(x)}{Q(x)}$ と、線形漸化式の第 $k$ 項 (0-indexed) を求める。
 
-## mint coefficient_of_rational_function(ll N, vector\<mint\> num, vector\<mint\> den)
-$K$ 次多項式 $P(x), Q(x)$ に対して $[x^N]\frac{P(x)}{Q(x)}$ を計算します。
+## 使い方
+- `mint coefficient_of_rational_function(ll N, vector<mint> P, vector<mint> Q)` : $[x^N]P/Q$ — $O(L\log L\log N)$, $L=|P|+|Q|$
+- `mint find_kth_term(vector<mint> a, vector<mint> c, ll k)` : $a_i=\sum_{j=1}^{d}c_j a_{i-j}$ の $a_k$ — $O(d\log d\log k)$
+  - `a` = $[a_0,\dots,a_{d-1}]$, `c` = $[c_1,\dots,c_d]$ (同じ長さ)
 
-## mint find_kth_term(vector\<mint\> a, vector<\mint\> c, ll N)
-$K$ 次多項式と先頭 $K$ 項 $[a_0,a_1,\dots,a_{K-1}]$ から第 $N$ 項を計算する。
+```cpp
+// フィボナッチ: a = {0, 1}, c = {1, 1}
+mint f = find_kth_term({0, 1}, {1, 1}, k);
+```
 
-## 計算量
-coefficient_of_rational_function: $O(K\log{K}\log{N})$
+## 注意
+- ACL 前提 (`#include <atcoder/all>`, `using mint = modint998244353;`)。自前の `modint.hpp` + `FFT.hpp` なら `convolution` → `mul`
+- $Q \ne 0$
 
-find_kth_term: $O(K\log{K}\log{N})$
-
+<!-- ここから下は PDF に印刷されない -->
 ## 参考文献
-https://hitonanode.github.io/cplib-cpp/formal_power_series/coeff_of_rational_function.hpp.html
+- https://hitonanode.github.io/cplib-cpp/formal_power_series/coeff_of_rational_function.hpp.html
+- https://qiita.com/ryuhe1/items/da5acbcce4ac1911f47a
 
 ## verify
-https://judge.yosupo.jp/submission/338678
-
-## 備考
+- https://judge.yosupo.jp/submission/338678

@@ -1,18 +1,18 @@
 ## 二項係数頻出公式
-$\sum_{i = 0}^n \binom{n}{i} = 2n$
+$\sum_{i = 0}^n \binom{n}{i} = 2^n$
 
-$\sum_{i = 0}^{\lfloor \frac{n}{2} \rfloor} \binom{n}{2i} = 2^{n - 1}$
+$\sum_{i = 0}^{\lfloor \frac{n}{2} \rfloor} \binom{n}{2i} = 2^{n - 1}$ ($n \ge 1$)
 
-$\sum_{i = 0}^k \binom{n + i}{i} = \binom{n + i + 1}{i}$
+$\sum_{i = 0}^k \binom{n + i}{i} = \binom{n + k + 1}{k}$
 
-$\sum_{i = 0}^k \sum_{j = 0}^l \binom{i + j}{i} = \binom{k + l + 2}{k + 1}$
+$\sum_{i = 0}^k \sum_{j = 0}^l \binom{i + j}{i} = \binom{k + l + 2}{k + 1} - 1$
 
 $\sum_{i = 0}^k \binom{n}{i} \binom{m}{k - i} = \binom{n + m}{k}$
 
-$\sum_{i = 0}^k \binom{n + i}{i} \binom{m - i}{k - i} = \binom{n + m + 1}{k}$
+$\sum_{i = 0}^k \binom{n + i}{i} \binom{m - i}{k - i} = \binom{n + m + 1}{k}$ ($k \le m$)
 
 ## 積の和典型
-長さが $N$ で総和が $M$ の任意の整数列 $a$ について， $\prod_{i=1}^N a_i$ を求めその総和を求める．
+長さが $N$ で総和が $M$ の任意の非負整数列 $a$ について， $\prod_{i=1}^N a_i$ を求めその総和を求める．
 
 $a_i = (1+1+\cdots +1)$ と考えると，各 $i$ について $a_i$ 個の1から1個選ぶ個数と一致する．
 
@@ -22,7 +22,7 @@ $M$ 個のボールに $N−1$ 個の仕切りを追加して $N+N−1$ 個選�
 
 $\binom{M + N - 1}{N + N - 1}$
 
-総和が $M$ 以下の場合， $\binom{M+N-1}{N+N}$
+総和が $M$ 以下の場合， $\binom{M+N}{2N}$
 
 https://ei1333.hateblo.jp/entry/2021/07/30/144201
 
@@ -43,16 +43,16 @@ $f(x) = (1+x)^n = \sum_{r = 0}^{n} \binom{n}{r}x^r$ であるので，微分し�
 
 $nx(1+x)^{n - 1} = \sum_{r = 1}^n \binom{n}{r}rx^r$ これを $k$ 回繰り返し， $x = 1$ とすると目的の式となる．
 
-$dp[a][b][c]$ を関数 $x^b(1+x)^c$ の微分を $k$ 回行い， $x = 1$ とした値とする．
+$dp[a][b][c]$ を関数 $x^b(1+x)^c$ に $x\frac{d}{dx}$ を $a$ 回施し， $x = 1$ とした値とする．
 
 $\sum_{r = 1}^n \binom{n}{r}r^k = dp[k][0][n]$ となる．
 
 遷移は
-$\frac{d}{dx}(x^b(1 + x)^c) = bx^b(1 + x)^c + cx^{b + 1}(1 + x)^{c - 1}$ より，
+$x\frac{d}{dx}(x^b(1 + x)^c) = bx^b(1 + x)^c + cx^{b + 1}(1 + x)^{c - 1}$ より，
 
-$dp[a][b][c] = b \times dp[a - 1][b][c] + c \times dp[a - 1][b + 1][c - 1]$
+$dp[a][b][c] = b \times dp[a - 1][b][c] + c \times dp[a - 1][b + 1][c - 1]$ (初期値 $dp[0][b][c] = 2^c$)
 
-$b + c$ が $k$ で抑えられるため， $O(k^2)$
+$b \le k$ ($c = n - b$) なので状態数 $O(k^2)$
 
 https://codeforces.com/blog/entry/57796
 

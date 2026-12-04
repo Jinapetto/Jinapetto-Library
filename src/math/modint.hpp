@@ -4,7 +4,7 @@ struct mint {
     mint(long long x_ = 0) : x(x_ % mod) {
         if(x < 0) x += mod;
     }
-    mint operator-() {
+    mint operator-() const {
         auto res = *this;
         res.x = (x ? mod - x : 0);
         return res;
@@ -26,6 +26,7 @@ struct mint {
     friend mint operator-(mint a, mint b) { return a -= b; }
     friend mint operator*(mint a, mint b) { return a *= b; }
     friend mint operator/(mint a, mint b) { return a /= b; }
+    friend bool operator==(mint a, mint b) { return a.x == b.x; }
     mint inv() const { return pow(mod - 2); }
     mint pow(long long b) const {
         mint a = *this, c = 1;

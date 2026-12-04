@@ -1,37 +1,19 @@
-## 説明
-two_sat です
-SCC に依存しています
-## コンストラクタ
-```
-two_sat ts(int n)
-```
-two_sat(int n) 頂点数 $N$ で初期化
-## add_clause
-```
-void ts.add_clause(int i, bool f, int j, bool g)
-```
-(x_i = f) ∨ (x_j = g) というクローズを足します
-## satisfiable
-```
-bool ts.satisfiable()
-```
-条件を足す割当が存在するかどうかを判定する。割当が存在するならば `true` 、そうでないなら `false` を返す。
-## answer
-```
-vector<bool> ts.answer()
-```
-クローズを満たす割当を返す。satisfiable を呼んで `true` が返ってきたとき以外は未定義
-## 計算量
-初期化 : $O(N)$
+# two_sat (2-SAT)
+`scc` (SCC.hpp) に依存。変数は 0-indexed。
 
-add_edge : $O(1)$
+## 使い方
+- `two_sat ts(n)` : 変数 $n$ 個で初期化
+- `ts.add_clause(i, f, j, g)` : 節 $(x_i = f) \lor (x_j = g)$ を追加 — $O(1)$
+- `ts.satisfiable()` : 充足可能なら `true` — $O(N+M)$
+- `ts.answer()` : 充足する割当 (`vector<bool>`)。`satisfiable()` が `true` のときのみ有効
 
-satisfiable : $O(N)$
+## 注意
+- ACL と同名。`using namespace atcoder;` と併用するときは `::two_sat` と書く (書かないと曖昧でコンパイルエラー)。
+- 節を追加して `satisfiable()` を再度呼んでよい。
 
-answer : $O(N)$
-
+<!-- ここから下は PDF に印刷されない -->
 ## 参考文献
-https://atcoder.github.io/ac-library/master/document_ja/twosat.html
+- https://atcoder.github.io/ac-library/master/document_ja/twosat.html
+
 ## verify
-https://judge.yosupo.jp/submission/278757
-## 備考
+- https://judge.yosupo.jp/submission/278757

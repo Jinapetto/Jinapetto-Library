@@ -1,20 +1,17 @@
-## 説明
-区間篩です。
+# 区間篩
+区間 $[l, r)$ の各整数が素数かを求める。
 
-## コンストラクタ
-Eratosthenes_seg(int l, int r)
+## 使い方
+- `Eratosthenes_seg es(ll l, ll r)` : 構築 — $O((r-l)\log\log r + \sqrt{r})$
+- `es.isp[x - l]` : $x \in [l, r)$ が素数か
+- `es.isp_s[i]` : $i \le \sqrt{r}$ が素数か
 
-[l, r) の区間の素数を構築。ispは [l, r) のテーブル、 isp_sは [0, sqrt(r)) のテーブルです。
+## 注意
+- $0 \le l < r$。メモリは $O(r - l + \sqrt{r})$
 
-## 計算量
-$N = r - l$ として、
-
-$O((N + \sqrt(b))\log{\log{b}})$
-
+<!-- ここから下は PDF に印刷されない -->
 ## 参考文献
-https://qiita.com/pell3221/items/0d1040ac74b052ec7e44
+- https://qiita.com/pell3221/items/0d1040ac74b052ec7e44
 
 ## verify
-https://atcoder.jp/contests/abc412/submissions/67178124
-
-## 備考
+- https://atcoder.jp/contests/abc412/submissions/67178124

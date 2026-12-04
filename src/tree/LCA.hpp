@@ -6,13 +6,13 @@ public:
     void SparseTable(const vector<int>& v) {
         int b = 0;
         while((1 << b) <= v.size()) ++b;
-        st.assign(b, vector<pair<int, int>>(1 << b));
+        st.assign(b, vector<pair<int, int>>(v.size()));
         for(int i = 0; i < v.size(); i++) {
             st[0][i].first = v[i];
             st[0][i].second = i;
         }
         for(int i = 1; i < b; i++) {
-            for(int j = 0; j + (1 << i) <= (1 << b); j++) {
+            for(int j = 0; j + (1 << i) <= (int)v.size(); j++) {
                 st[i][j] = min(st[i - 1][j], st[i - 1][j + (1 << (i - 1))]);
             }
         }

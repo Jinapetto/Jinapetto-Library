@@ -1,21 +1,8 @@
-class Montgomery {
+struct Montgomery { // 実体は __int128 の mulmod
     ll mod;
-    ll R;
-
-public:
-    Montgomery(ll n) : mod(n), R(n) {
-        for(size_t i = 0; i < 5; ++i) { R *= 2 - mod * R; }
-    }
-
-    ll fma(ll a, ll b, ll c) const {
-        const __uint128_t d = __uint128_t(a) * b;
-        const ll e = c + mod + (d >> 64);
-        const ll f = ll(d) * R;
-        const ll g = (__uint128_t(f) * mod) >> 64;
-        return e - g;
-    }
-
-    ll mul(ll a, ll b) const { return fma(a, b, 0); }
+    Montgomery(ll n) : mod(n) {}
+    ll fma(ll a, ll b, ll c) const { return (ll)(((__uint128_t)a * b + c) % mod); }
+    ll mul(ll a, ll b) const { return (ll)(((__int128)a * b % mod + mod) % mod); } // 負も可
 };
 
 ll pollard_rho(ll n) {
@@ -32,8 +19,8 @@ retry:
     ll z1 = Z1;
     ll z2 = Z2;
     for(size_t k = M;; k *= 2) {
-        const ll x1 = z1 + n;
-        const ll x2 = z2 + n;
+        const ll x1 = z1;
+        const ll x2 = z2;
         for(size_t j = 0; j < k; j += M) {
             const ll y1 = z1;
             const ll y2 = z2;
@@ -118,5 +105,6 @@ vector<ll> divisors(ll n) {
             }
         }
     }
+    sort(ALL(ret));
     return ret;
 }

@@ -1,56 +1,36 @@
-## 説明
-平面幾何ライブラリ。うしさんのところから持ってきただけ。うしさんありがとう...
+# geometry (平面幾何)
+`Point` $=$ `complex<double>`。誤差 `EPS = 1e-8`。多角形は頂点列 (反時計回りを仮定する関数が多い)。
 
-## 型・定数
-- `Real` = `double`, `Point` = `complex<Real>`
-- `EPS` = 1e-8, `PI` = acos(-1)
-- `Line`, `Segment`, `Circle`, `Polygon`(= `vector<Point>`)
+## 使い方
+- 型: `Point`, `Line(a, b)` / `Line(A, B, C)` ($Ax+By=C$), `Segment(a, b)`, `Circle(p, r)`, `Polygon` $=$ `vector<Point>`。`cin >> p` で 2 実数を読む
+- `eq(a, b)`, `cross(a, b)`, `dot(a, b)`, `rotate(theta, p)` (原点中心に反時計回り), `radian_to_degree` / `degree_to_radian`
+- `get_angle(a, b, c)` : ∠abc $\in [0, \pi]$
+- `ccw(a, b, c)` : $+1$ 反時計, $-1$ 時計, $+2$ c-a-b の順に一直線, $-2$ a-b-c の順, $0$ c が線分 ab 上
+- `parallel(l, m)`, `orthogonal(l, m)`, `projection(l, p)` (直線への射影), `reflection(l, p)`
+- `intersect(x, y)` : `bool` を返す組: (Line, Point), (Segment, Point), (Circle, Point: 円周上), (Line, Line: 平行でないか同一), (Line, Segment), (Segment, Segment: 端点接触含む), (Circle, Line)
+  - (Circle, Segment) : 円周と線分の共有点の個数 $0/1/2$ (接する場合は $1$)
+  - (Circle, Circle) : $4$ 離れる, $3$ 外接, $2$ 2 点で交わる, $1$ 内接, $0$ 内包
+- `distance(x, y)` : (Point, Point), (Line, Point), (Line, Line), (Segment, Point), (Segment, Segment), (Line, Segment)
+- `crosspoint(l, m)` : Line 同士 / Segment 同士の交点 (Segment が同一直線上で重なるなら共有点の 1 つ)
+- `crosspoint(c, l)` : Circle と Line / Segment の交点 `pair` (`first` が `l.a` 側。1 点なら同じ点 2 つ)。`crosspoint(c1, c2)` : 円同士
+- `tangent(c, p)` : 点 $p$ から円 $c$ への接線の接点 `pair`。`tangent(c1, c2)` : 共通接線 (0〜4 本の `Line`、`a` は半径が大きい方の円上の接点、`b` はもう一方)
+- `area(P)` : 符号付き面積 (反時計回りで正) — $O(N)$。`area(P, c)` : 多角形と円の共通部分の面積 (符号付き) — $O(N)$
+- `is_convex(P)` : 反時計回りの凸性判定 (3 点一直線は許す) — $O(N)$
+- `convex_hull(P)` : 凸包を反時計回りで返す (一直線上の点・重複点は除く)。**`P` をソート・重複除去してしまう** — $O(N\log N)$
+- `contains(P, p)` : `IN`(2) / `ON`(1) / `OUT`(0)。凸でなくてよい — $O(N)$
+- `convex_cut(P, l)` : 凸多角形 $P$ を直線 $l$ ($a \to b$) で切った左側 — $O(N)$
+- `convex_diameter(P)` : 反時計回りの凸多角形の直径 (2 点間距離の最大) — $O(N)$
+- `closest_pair(ps)` : 最近点対の距離 ($|ps| \ge 2$) — $O(N\log N)$
+- `merge_segments(segs)` : 同一直線上で重なる (端点で接するものも) 線分を併合 (in-place) — $O(N^3)$
+- `segment_arrangement(segs, ps)` : 線分の端点・交点を `ps` に入れ、線分に沿った隣接リストを返す — $O(N^3)$
 
-## 関数一覧
+## 注意
+- `crosspoint` は交わることが前提。平行な直線は NaN / inf、交わらない円同士・円と直線は誤った点 (同じ点 2 つ) を返すので先に `intersect` で確認する。長さ 0 の線分は不可。
+- `intersect` / `distance` の引数順は上の通り。`(Segment, Line)` の順に書くと `Segment` が `Line` に変換され直線同士として誤判定される。
+- `EPS` は絶対誤差。座標が $10^7$ を超える整数だと `cross` が $2^{53}$ を超えて誤差が出る。
+- `contains` の `ON` 判定と `segment_arrangement` の重複除去は誤差なしの比較なので、整数座標以外では注意。
+- `OUT`, `ON`, `IN` は無名 enum。`std` 内で `Point` の `operator<` (x 優先) を定義している。
 
-### 基本演算
-- `eq(a, b)` : 誤差を考慮した等価判定
-- `rotate(theta, p)` : 点 p を原点中心に反時計回りに theta 回転
-- `cross(a, b)` / `dot(a, b)` : 外積 / 内積
-- `ccw(a, b, c)` : 線分 ab に対する c の位置（+1反時計, -1時計, +2後方, -2前方, 0線分上）
-
-### 直線・線分
-- `parallel(a, b)` / `orthogonal(a, b)` : 平行 / 垂直判定
-- `projection(l, p)` : 直線/線分 l への p の射影点
-- `reflection(l, p)` : 直線 l を軸とした p の対称点
-
-### 交差判定 `intersect(x, y)`
-直線/線分/円/点の組み合わせに対応。円と線分は交差数(0/1/2)を返す。円と円は状態(0〜4)を返す。
-
-### 距離 `distance(x, y)`
-点/直線/線分/円の組み合わせに対応。
-
-### 交点 `crosspoint(x, y)`
-直線同士、線分同士、円と直線/線分、円と円に対応。
-
-### 多角形
-- `is_convex(p)` : 凸性判定
-- `convex_hull(p)` : 凸包（Monotone Chain）
-- `contains(Q, p)` : 点の包含判定（`IN`=2, `ON`=1, `OUT`=0）
-- `convex_cut(U, l)` : 凸多角形を直線 l で切断し左側を返す
-- `area(p)` : 多角形の面積
-- `area(p, c)` : 多角形と円の共通部分の面積
-- `convex_diameter(p)` : 凸多角形の直径（キャリパー法）
-
-### その他
-- `tangent(c, p)` : 点 p から円 c への接線の接点
-- `tangent(c1, c2)` : 2円の共通接線
-- `merge_segments(segs)` : 線分の重複除去
-- `segment_arrangement(segs, ps)` : 線分アレンジメント（交点を頂点とした隣接リスト）
-- `closest_pair(ps)` : 最近点対（分割統治 O(N log N)）
-
-## 計算量
-各関数 $O(1)$（closest_pair は $O(N \log N)$、convex_hull は $O(N \log N)$）
-
+<!-- ここから下は PDF に印刷されない -->
 ## 参考文献
-https://ei1333.github.io/luzhiled/snippets/geometry/template.html
-
-## verify
-
-## 備考
-`contains` の `OUT`/`ON`/`IN` は enum で定義。インクルード前に同名の定義がないか注意。
+- https://ei1333.github.io/luzhiled/snippets/geometry/template.html (うしさんのライブラリ)

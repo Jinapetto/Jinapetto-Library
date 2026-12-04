@@ -12,6 +12,7 @@ struct RerootingDP {
         int to, idx, xdi;
     };
     RerootingDP(int n_ = 0) : n(n_), inner_edge_id(0) {
+        if(n == 0) return;
         es.resize(2 * n - 2);
         start.resize(2 * n - 2);
         if(n == 1) es_build();

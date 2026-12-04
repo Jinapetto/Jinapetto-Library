@@ -1,34 +1,20 @@
-## 説明
-木の重心分解です
+# CD (重心分解)
+木を重心分解する。0-indexed。処理はソースの `//処理` の位置に直接書き込む。
 
-koprickyさんのライブラリを改変したもの
+## 使い方
+- `CD cd(n)` : $n$ 頂点で初期化
+- `cd.add_edge(u, v)` : 無向辺を追加
+- `cd.build()` : 頂点 0 から重心分解。各重心 $u$ について `//処理` の位置が実行される — $O(N\log N)$ (処理が部分木サイズに線形なら全体も $O(N\log N)$)
+- `cd.par[u]` : 重心分解木での $u$ の親 (根は $-1$)
 
-使い方はソースコードのコメントにも書いてあるため，読んでください．
-## コンストラクタ
-CD (int n) サイズｎの木で初期化
+## 注意
+- `//処理` では `used[v] == true` の頂点 (確定済みの重心、$u$ 自身を含む) に入らない DFS/BFS をする。
+- 再帰 (`calcsz` は深さ最大 $N$)。木は連結であること。
 
-## add_edge(int u,int v)
-$u$ と $v$ の間に辺を張る．
-
-## build()
-重心分解を行う．
-
-parはその重心を取り除いた時の部分グラフの重心たちを結んだ木(?)を表している．
-
-コメントが書かれた場所に適切な処理を書く．
-
-## 計算量
-
-追加した処理が部分木の大きさを $N$ として $O(N)$ で行える場合，
-
-O(NlogN)
-
+<!-- ここから下は PDF に印刷されない -->
 ## 参考文献
-https://kopricky.github.io/code/GraphDecomposition/centroid_decomposition.html
+- https://kopricky.github.io/code/GraphDecomposition/centroid_decomposition.html (kopricky さんのライブラリを改変)
+
 ## verify
-https://atcoder.jp/contests/abc291/submissions/59126881
-
-https://atcoder.jp/contests/abc359/submissions/61736519
-
-後者のほうが参考になりそう．
-## 備考
+- https://atcoder.jp/contests/abc291/submissions/59126881
+- https://atcoder.jp/contests/abc359/submissions/61736519 (こちらのほうが使用例として参考になる)

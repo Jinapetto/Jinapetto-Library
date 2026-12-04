@@ -1,9 +1,9 @@
 class WeightedUnionFind {
 private:
     int datasize;
-    int inf_ = 1 << 30;
+    ll inf_ = 4e18;
     vector<int> parent;
-    vector<int> weight;
+    vector<ll> weight;
     bool check_ = true;
 
 public:
@@ -14,11 +14,11 @@ public:
         weight[a] += weight[parent[a]];
         return parent[a] = a2;
     }
-    int get_weight(int a) {
+    ll get_weight(int a) {
         find(a);
         return weight[a];
     }
-    bool merge(int a, int b, int d) {
+    bool merge(int a, int b, ll d) {
         if(same(a, b) && diff(a, b) != d) check_ = false;
         d += get_weight(a);
         d -= get_weight(b);
@@ -34,7 +34,7 @@ public:
         return true;
     }
     bool same(int a, int b) { return find(a) == find(b); }
-    int diff(int a, int b) {
+    ll diff(int a, int b) {
         if(!same(a, b)) return -inf_;
         return get_weight(b) - get_weight(a);
     }

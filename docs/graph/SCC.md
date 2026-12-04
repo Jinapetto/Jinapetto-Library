@@ -1,15 +1,19 @@
-## 説明
-SCCです
-## コンストラクタ
-scc(int n) 頂点数nで初期化
+# scc (強連結成分分解)
+Kosaraju 法。0-indexed、有向グラフ。
 
-add_e(int from,int to) fromからtoに辺を張る
+## 使い方
+- `scc g(n)` : $n$ 頂点で初期化
+- `g.add_e(from, to)` : 有向辺を追加 — $O(1)$
+- `g.build()` : 強連結成分のリスト (`vector<vector<int>>`) を返す。成分はトポロジカル順 (辺 $u \to v$ なら $u$ の成分が先) — $O(N+M)$
+- `g.comp[v]` : $v$ の成分番号 (トポロジカル順)
 
-vector<vector<int>> build() 構築、内側のリストと強連結成分が一対一に対応する。リストはトポロジカルソートされる。
-## 計算量
-構築 $O(N+M)$
+## 注意
+- 辺を足して `build()` し直してよい。
+- 再帰 DFS (深さ最大 $N$)。マクロ `ALL` を使う。
+
+<!-- ここから下は PDF に印刷されない -->
 ## 参考文献
-https://ei1333.github.io/luzhiled/snippets/graph/strongly-connected-components.html
+- https://ei1333.github.io/luzhiled/snippets/graph/strongly-connected-components.html
+
 ## verify
-https://judge.yosupo.jp/submission/252371
-## 備考
+- https://judge.yosupo.jp/submission/252371

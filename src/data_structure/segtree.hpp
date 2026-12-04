@@ -15,7 +15,7 @@ template<class S, S (*op)(S, S), S (*e)()> struct segtree {
         for(int i = 1; i <= log; i++) update(p >> i);
     }
 
-    S get(int p) { return d[p + s]; }
+    S get(int p) const { return d[p + s]; }
 
     S prod(int l, int r) const {
         S sml = e(), smr = e();

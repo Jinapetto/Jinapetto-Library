@@ -27,6 +27,7 @@ bool miller_rabin(ll n, const initializer_list<ll>& as) {
 }
 
 bool is_prime(ll n) {
+    if(n < 2) { return false; }
     if(n == 2) { return true; }
     if(n % 2 == 0) { return false; }
     if(n < 4759123141) { return miller_rabin(n, {2, 7, 61}); }

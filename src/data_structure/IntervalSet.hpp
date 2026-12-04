@@ -12,7 +12,7 @@ template<class T, class VAL = long long> struct IntervalSet {
     };
 
     // internal values
-    const VAL identity;
+    VAL identity;
     set<Node> S;
 
     // constructor

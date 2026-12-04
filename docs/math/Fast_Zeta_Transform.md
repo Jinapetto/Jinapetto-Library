@@ -1,30 +1,21 @@
-## 説明
-高速ゼータ変換です．
+# 高速ゼータ変換
+長さ $2^n$ の `f` について部分集合・上位集合の和をとる。
 
-上の方は
+## 使い方
+- `FZT_sup(n, f)` : $g(S) = \sum_{T \supseteq S} f(T)$ ($|f| = 2^n$) — $O(n2^n)$
+- `FZT_sub(n, f)` : $g(S) = \sum_{T \subseteq S} f(T)$ — $O(n2^n)$
+- 逆変換は `FMT_sup` / `FMT_sub`
 
-$s$ を含むような上位集合 $T$ についての $f(T)$ の総和
+```cpp
+auto g = FZT_sub(n, f);  // |f| == 1 << n
+```
 
-$g(s) = \sum_{s \subseteq T} f(T) $
+## 注意
+- `FZT_sup` は未 verify (ランダムテストのみ)
 
-下の方は
-
-$S$ に含まれる下位集合 $t$ についての $f(t)$ の総和
-
-$g(S) = \sum_{t \subseteq S} f(t)$
-
-を計算します．
-
-## FZT<T>(int n,vector<T> f)
-ゼータ変換を行います． $n = 2^{|f|}$ となるようにしてください．
-
-## 計算量
-$O(n2^n)$
-
+<!-- ここから下は PDF に印刷されない -->
 ## 参考文献
-https://kopricky.github.io/code/Computation_Advanced/fast_zeta_transform.html
+- https://kopricky.github.io/code/Computation_Advanced/fast_zeta_transform.html
 
 ## verify
-https://atcoder.jp/contests/abc349/submissions/61532456
-## 備考
-上の方はverifyしてないです．
+- https://atcoder.jp/contests/abc349/submissions/61532456

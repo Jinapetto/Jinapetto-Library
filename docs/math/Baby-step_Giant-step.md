@@ -1,22 +1,19 @@
-## 説明
-Baby-step Giant-step です。
+# Baby-step Giant-step
+全単射 $f$ について $f^t(s) = g$ となる最小の $t \ge 0$ を探す。探索範囲は $t < m\lceil n/m \rceil$ ($n$ 以上)。
 
-${f(x)}^N = x$ となる関数 $f$ に対して\
-${f(s)}^t = g$ となる最小の $t$ を求める
-## ll bsgs\<T\>(T s, T g, ll n, ll m,const function<T(T)> &f,const function<T(T)> &fm)
+## 使い方
+- `ll bsgs<T>(T s, T g, ll n, ll m, const function<T(T)> &f, const function<T(T)> &fm)` : 最小の $t$、無ければ `-1` — $O((m + n/m)\log m)$
+  - `f` は $f$、`fm` は $f^m$ ($f$ を $m$ 回合成したもの)。$m = \lceil\sqrt{n}\rceil$ とする
 
-f : T -> T f(x) 関数fをそのまま入れる\
-fm : T -> T {f(x)}^M 関数fをM回したものを入れる
+## 注意
+- $f$ が全単射でないと誤答する ($f^{mi}(s)=f^j(g) \Rightarrow f^{mi-j}(s)=g$ を使う)
+- $m \ge 1$。`T` は `map` のキーになれる (`operator<`) こと
+- `bsgs<ll>(...)` のようにテンプレート引数を明示する (ラムダから推論できない)
 
-## 計算量
-$O(M + N/M)$ \
-M = $sqrt(N)$ で $O(√N)$
-
+<!-- ここから下は PDF に印刷されない -->
 ## 参考文献
-https://atcoder.jp/contests/abc270/editorial/4965
+- https://atcoder.jp/contests/abc270/editorial/4965
 
 ## verify
-https://atcoder.jp/contests/abc270/submissions/58147313
-https://atcoder.jp/contests/abc186/submissions/68508018
-
-## 備考
+- https://atcoder.jp/contests/abc270/submissions/58147313
+- https://atcoder.jp/contests/abc186/submissions/68508018
